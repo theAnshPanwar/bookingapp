@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>{% block title %}Booking{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{% static 'styles.css' %}">
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="wrap">
+                <a class="brand" href="/">BookingApp</a>
+                <nav><a href="{% url 'book_page' %}" class="btn">Book Now</a></nav>
+            </div>
+        </header>
+
+        <main class="wrap">
+            {% block content %}{% endblock %}
+        </main>
+    </body>
+</html

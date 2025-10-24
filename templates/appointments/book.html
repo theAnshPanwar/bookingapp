@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Book an Appointment{% endblock %}
+
+{% block content %}
+  <h1>Book an Appointment</h1>
+
+  {% if form_error %}
+    <p style="background: #fee; color: #900; padding:.6rem .8rem; border-radius: 8px;">
+      {{ form_error }}
+    </p>
+  {% endif %}
+
+  <form id="booking-form" method="post" action="{% url 'book_submit' %}">
+    {% csrf_token %}
+    <label for="service">Service:</label>
+    <select id="service" name="service" required>
+      <option value="">Select a service</option>
+      {% for s in services %}
+        <option value="{{ s.id }}">{{ s.name }} — {{ s.duration_minutes }} mins</option>
+      {% endfor %}
+    </select>
+
+    <label for="date">Date:</label>
+    <input type="date" id="date" name="date" required>
+
+    <label for="time">Available Time:</label>
+    <select id="time" name="time" required>
+      <option value="">Select time</option>
+    </select>
+
+    <label for="name">Your Name:</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="notes">Notes (optional):</label>
+    <textarea id="notes" name="notes"></textarea>
+
+    <button type="submit" class="btn big">Book Now</button>
+  </form>
+
+  <script>
+    // When service or date changes → fetch available time slots
+    const serviceEl = document.getElementById("service");
+    const dateEl = document.getElementById("date");
+    const timeEl = document.getElementById("time");
+
+    async function fetchSlots() {
+      const serviceId = serviceEl.value;
+      const date = dateEl.value;
+      if (!serviceId || !date) return;
+      const response = await fetch(`/api/slots/?service=${serviceId}&date=${date}`);
+      const data = await response.json();
+      timeEl.innerHTML = '<option value="">Select time</option>';
+      if (data.slots.length === 0) {
+        timeEl.innerHTML = '<option disabled>No available slots</option>';
+      } else {
+        data.slots.forEach(slot => {
+          const opt = document.createElement("option");
+          opt.value = slot;
+          opt.textContent = slot;
+          timeEl.appendChild(opt);
+        });
+      }
+    }
+
+    serviceEl.addEventListener("change", fetchSlots);
+    dateEl.addEventListener("change", fetchSlots);
+  </script>
+{% endblock %}

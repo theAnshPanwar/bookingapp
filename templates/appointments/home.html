@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Home - Booking {% endblock %}
+
+{% block content %}
+   <section>
+    <h1>Welcome</h1>
+    <p>Choose a service and book a time that works for you.</p>
+   </section>
+
+   <section class="grid two">
+    <div>
+        <h2>Opening hours</h2>
+        <table class="hours">
+            <tbody>
+                {% for label, text in hours %}
+                <tr>
+                    <th>{{ label }}</th>
+                    <td>{{ text }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>Services</h2>
+        <class="services">
+            {% for s in services %}
+                <li>{{ s.name }}{% if s.price %} - ${{ s.price }} {% endif %} ({{ s.duration_minutes }} mins)</li>
+            {% empty %}
+                <li>No services yet.</li>
+            {% endfor %}   
+        </ul>
+        <p style="margin-top: 1rem">
+            <a class="btn big" href="{% url 'book_page' %}">Book Now</a>
+        </p>
+    </div>
+   </section>
+{% endblock %}
